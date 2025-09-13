@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>تطبيق صوم الدوبامين — Dopamine Fasting</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#60a5fa;--muted:#94a3b8;--glass:rgba(255,255,255,0.03)}
+    *{box-sizing:border-box;font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Naskh Arabic', 'Helvetica Neue', Arial}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#071028 0%, #081827 100%);color:#e6eef8}
+    .container{max-width:1100px;margin:20px auto;padding:18px}
+    header{display:flex;gap:12px;align-items:center;justify-content:space-between}
+    h1{margin:0;font-size:20px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:14px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.03)}
+    .grid{display:grid;gap:12px}
+    .cols-3{grid-template-columns:1fr 320px;}
+    .cols-2{grid-template-columns:1fr 1fr}
+    button{background:var(--accent);border:0;padding:8px 12px;border-radius:8px;color:#071427;cursor:pointer}
+    input,textarea,select{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:inherit}
+    .muted{color:var(--muted);font-size:13px}
+    .small{font-size:13px}
+    .task{display:flex;align-items:center;justify-content:space-between;padding:8px;border-radius:8px;background:var(--glass);margin-bottom:8px}
+    .pill{background:rgba(255,255,255,0.04);padding:6px 8px;border-radius:999px;font-weight:600}
+    .leader{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;background:rgba(255,255,255,0.02);margin-bottom:8px}
+    .center{text-align:center}
+    .hidden{display:none}
+    footer{margin-top:18px;color:var(--muted);font-size:13px}
+    nav{display:flex;gap:8px}
+    .nav-btn{background:transparent;border:0;padding:6px 8px;border-radius:8px;color:var(--muted);cursor:pointer}
+    .nav-btn.active{background:rgba(255,255,255,0.02);color:var(--accent)}
+    .flex{display:flex;gap:8px;align-items:center}
+    label{display:block;margin-bottom:6px}
+    .post{padding:10px;border-radius:8px;background:rgba(255,255,255,0.02);margin-bottom:8px}
+    .big{font-size:28px;font-weight:700}
+    .stat{display:flex;flex-direction:column;align-items:center;padding:12px;background:rgba(255,255,255,0.02);border-radius:10px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>تطبيق صوم الدوبامين</h1>
+        <div class="muted">متابعة الصيام، المهام، المنشورات، والإحصائيات — محفوظ محليًا</div>
+      </div>
+      <div class="flex">
+        <div id="currentUser" class="muted small">غير مسجّل</div>
+        <button id="btnLogout" class="hidden">تسجيل خروج</button>
+      </div>
+    </header><!-- Login / Register -->
+<section id="auth" class="card" style="margin-top:14px">
+  <div id="authInner">
+    <div class="grid cols-2">
+      <div>
+        <h3>مرحبًا — سجّل دخولك</h3>
+        <p class="muted">استخدم اسم مستخدم بسيط (سيُخزَّن محليًا)</p>
+        <label>اسم المستخدم</label>
+        <input id="username" placeholder="مثال: Hussein" />
+        <label>الاسم الظاهر (اختياري)</label>
+        <input id="displayName" placeholder="حسين العبادي" />
+        <div style="margin-top:10px" class="flex">
+          <button id="btnLogin">دخول / إنشاء</button>
+          <button id="btnGuest" style="background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,0.03)">دخول كزائر</button>
+        </div>
+      </div>
+      <div>
+        <h3>عن التطبيق</h3>
+        <p class="muted">هذا تطبيق بسيط لتتبع صيام الدوبامين، تسجيل المهام مع نظام نقاط، نشر تحديثات صيام، وعرض لوحة المتصدرين المحلية.</p>
+        <ul class="muted small">
+          <li>تخزين محلي (localStorage)</li>
+          <li>نقاط لكل مهمة يُنجزها</li>
+          <li>إحصائية أسبوعية ومخطط مبسّط</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Main App -->
+<section id="app" class="hidden">
+  <div style="display:flex;gap:12px;margin-top:14px;align-items:flex-start">
+    <nav class="card" style="width:220px;padding:12px">
+      <div style="margin-bottom:10px" class="muted">القسم</div>
+      <button class="nav-btn active" data-view="dashboard">لوحة التحكم</button>
+      <button class="nav-btn" data-view="tasks">المهام</button>
+      <button class="nav-btn" data-view="posts">المنشورات</button>
+      <button class="nav-btn" data-view="stats">الإحصائيات</button>
+      <button class="nav-btn" data-view="books">الكتب</button>
+      <button class="nav-btn" data-view="leaderboard">المتصدرون</button>
+      <button class="nav-btn" data-view="settings">الإعدادات</button>
+    </nav>
+
+    <div style="flex:1">
+      <!-- Views -->
+      <div id="view-dashboard" class="card view">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div class="muted">مرحبًا، <span id="greetName">المستخدم</span></div>
+            <div class="small">استمر في صوم الدوبامين لتفادي المُحفزات — سجل التقدم هنا</div>
+          </div>
+          <div class="center">
+            <div class="pill" id="streak">سجل: 0 يوم</div>
+            <div style="margin-top:8px">
+              <button id="startFast">بدء صوم</button>
+            </div>
+          </div>
+        </div>
+
+        <hr style="margin:12px 0;border:none;border-top:1px solid rgba(255,255,255,0.03)"/>
+
+        <div class="grid cols-3" style="grid-template-columns: 1fr 300px;gap:12px">
+          <div>
+            <h3>مهام اليوم</h3>
+            <div id="todayTasks"></div>
+            <div style="margin-top:10px">
+              <label>إضافة مهمة جديدة</label>
+              <input id="newTaskTitle" placeholder="مثال: اطفاء الهاتف لمدة ساعة" />
+              <div style="display:flex;gap:8px;margin-top:8px">
+                <input id="newTaskPoints" type="number" placeholder="نقاط" value="5" style="width:100px" />
+                <button id="addTask">أضف المهمة</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3>تلخيص سريع</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+              <div class="stat">
+                <div class="small muted">نقاطك</div>
+                <div id="statPoints" class="big">0</div>
+              </div>
+              <div class="stat">
+                <div class="small muted">أيام متتالية</div>
+                <div id="statStreak" class="big">0</div>
+              </div>
+            </div>
+
+            <div style="margin-top:12px">
+              <h4>نشر سريع</h4>
+              <textarea id="postText" placeholder="شارك ماذا فعلت في صومك اليوم" rows="3"></textarea>
+              <div style="display:flex;gap:8px;margin-top:6px">
+                <button id="publish">نشر</button>
+                <button id="clearFeed" style="background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,0.03)">مسح المنشورات</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <h3>آخر المنشورات</h3>
+          <div id="feed"></div>
+        </div>
+
+      </div>
+
+      <div id="view-tasks" class="card view hidden">
+        <h3>لوحة المهام</h3>
+        <p class="muted">جدول جميع المهام — اكسب نقاطًا عند إتمام أي مهمة</p>
+        <div id="allTasks"></div>
+      </div>
+
+      <div id="view-posts" class="card view hidden">
+        <h3>المنشورات</h3>
+        <div id="postsList"></div>
+      </div>
+
+      <div id="view-stats" class="card view hidden">
+        <h3>الإحصائيات</h3>
+        <div class="muted small">مخطط يومي مبسّط للأسبوع الماضي</div>
+        <div id="miniChart" style="display:flex;gap:6px;margin-top:10px;align-items:end;height:120px"></div>
+        <div style="margin-top:12px" id="statsDetails"></div>
+      </div>
+
+<div id="view-books" class="card view hidden">
+        <h3>مكتبتك</h3>
+        <p class="muted">أضف كتب أو ملاحظات قراءة مرتبطة بالصوم والتطوير الذاتي</p>
+        <label>عنوان الكتاب</label>
+        <input id="bookTitle" />
+        <label>ملاحظة قصيرة</label>
+        <input id="bookNote" />
+        <div style="margin-top:8px"><button id="addBook">أضف إلى المكتبة</button></div>
+        <div style="margin-top:12px" id="booksList"></div>
+      </div>
+
+      <div id="view-leaderboard" class="card view hidden">
+        <h3>المتصدرون</h3>
+        <div id="leaders"></div>
+      </div>
+
+      <div id="view-settings" class="card view hidden">
+        <h3>الإعدادات</h3>
+        <label>إخطار تذكير يومي (الساعة المحلية)</label>
+        <input id="reminderTime" type="time" />
+        <label>نظام النقاط الافتراضي لكل مهمة</label>
+        <input id="defaultPoints" type="number" value="5" />
+        <div style="margin-top:8px"><button id="saveSettings">حفظ</button></div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer class="muted">البيانات محفوظة فقط على جهازك — لا توجد مزامنة سحابية في هذه النسخة.</footer>
+</section>
+
+  </div>  <script>
+    // Simple localStorage-backed multi-user single-file app
+    const LS_PREFIX = 'dopamineApp_v1_';
+
+    // Utilities
+    function qs(id){return document.getElementById(id)}
+    function save(userKey, data){localStorage.setItem(LS_PREFIX + userKey, JSON.stringify(data))}
+    function load(userKey){const v = localStorage.getItem(LS_PREFIX + userKey); return v? JSON.parse(v) : null}
+
+    // App state
+    let currentUser = null; // username
+
+    // Default template for user data
+    function defaultUser(username, displayName){
+      return {
+        username,
+        displayName: displayName || username,
+        points: 0,
+        streak: 0,
+        tasks: [], // {id,title,points,done,createdAt}
+        posts: [],
+        books: [],
+        stats: {}, // date-> {pointsEarned, tasksDone}
+        settings: {reminderTime:'20:00', defaultPoints:5}
+      }
+    }
+
+    // Auth handlers
+    qs('btnLogin').onclick = ()=>{
+      const u = qs('username').value.trim();
+      const d = qs('displayName').value.trim();
+      if(!u) return alert('ادخل اسم مستخدم');
+      let data = load(u);
+      if(!data){ data = defaultUser(u,d); save(u,data); }
+      currentUser = u;
+      enterApp();
+    }
+    qs('btnGuest').onclick = ()=>{ currentUser = 'guest_' + Date.now(); const d = 'زائر'; save(currentUser, defaultUser(currentUser,d)); enterApp(); }
+    qs('btnLogout').onclick = ()=>{ currentUser=null; document.location.reload(); }
+
+    function enterApp(){
+      const data = load(currentUser);
+      qs('auth').classList.add('hidden');
+      qs('app').classList.remove('hidden');
+      qs('currentUser').textContent = data.displayName + ' • ' + data.username; qs('btnLogout').classList.remove('hidden');
+      qs('greetName').textContent = data.displayName;
+      renderAll();
+    }
+
+    // Navigation
+    document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click', e=>{
+      document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
+      e.target.classList.add('active');
+      const view = 'view-' + e.target.dataset.view;
+      document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));
+      qs(view).classList.remove('hidden');
+    }))
+
+    // Tasks
+    function addTask(title, pts){
+      const data = load(currentUser);
+      const task = {id: 't_'+Date.now(), title, points: Number(pts)Number(data.settings.defaultPoints)5, done:false, createdAt: new Date().toISOString()}
+      data.tasks.unshift(task); save(currentUser,data); renderAll();
+    }
+    qs('addTask').onclick = ()=>{ const t = qs('newTaskTitle').value.trim(); const p = qs('newTaskPoints').value; if(!t) return alert('ادخل عنوان المهمة'); addTask(t,p); qs('newTaskTitle').value=''; }
+
+function toggleDone(taskId){
+      const data = load(currentUser);
+      const task = data.tasks.find(x=>x.id===taskId); if(!task) return;
+      if(!task.done){ // mark done -> award points
+        task.done = true; data.points += Number(task.points||0);
+        // stats
+        const dateKey = (new Date()).toISOString().slice(0,10);
+        data.stats[dateKey] = data.stats[dateKey] || {pointsEarned:0,tasksDone:0};
+        data.stats[dateKey].pointsEarned += Number(task.points||0);
+        data.stats[dateKey].tasksDone += 1;
+      } else { // undo
+        task.done = false; data.points -= Number(task.points||0);
+      }
+      save(currentUser,data); renderAll();
+    }
+
+    function deleteTask(taskId){ const data = load(currentUser); data.tasks = data.tasks.filter(t=>t.id!==taskId); save(currentUser,data); renderAll(); }
+
+    // Posts
+    qs('publish').onclick = ()=>{
+      const data = load(currentUser); const text = qs('postText').value.trim(); if(!text) return alert('اكتب شيئًا للنشر');
+      const p = {id:'p_'+Date.now(), text, time:new Date().toISOString(), author:data.displayName}
+      data.posts.unshift(p); save(currentUser,data); qs('postText').value=''; renderAll();
+    }
+    qs('clearFeed').onclick = ()=>{ if(!confirm('مسح جميع المنشورات؟')) return; const data = load(currentUser); data.posts=[]; save(currentUser,data); renderAll(); }
+
+    // Books
+    qs('addBook').onclick = ()=>{
+      const t = qs('bookTitle').value.trim(); const n = qs('bookNote').value.trim(); if(!t) return alert('ادخل عنوان الكتاب');
+      const data = load(currentUser); data.books.unshift({id:'b_'+Date.now(),title:t,note:n}); save(currentUser,data); qs('bookTitle').value=''; qs('bookNote').value=''; renderAll();
+    }
+
+    // Settings
+    qs('saveSettings').onclick = ()=>{
+      const data = load(currentUser); data.settings.reminderTime = qs('reminderTime').value  data.settings.reminderTime; data.settings.defaultPoints = Number(qs('defaultPoints').value)data.settings.defaultPoints; save(currentUser,data); alert('تم حفظ الإعدادات'); renderAll();
+    }
+
+    // Simple streak / fast control
+    qs('startFast').onclick = ()=>{
+      const data = load(currentUser);
+      const today = new Date().toISOString().slice(0,10);
+      const last = Object.keys(data.stats).sort().pop();
+      if(last === today){ alert('لقد سجّلت تقدم اليوم بالفعل'); return; }
+      // increment streak if yesterday present
+      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0,10);
+      if(last === yesterday) data.streak = (data.streak||0) + 1; else data.streak = 1;
+      // add minimal stat entry
+      data.stats[today] = data.stats[today] || {pointsEarned:0,tasksDone:0};
+      save(currentUser,data); renderAll();
+    }
+
+    // Renderers
+    function renderAll(){
+      const data = load(currentUser); if(!data) return;
+      // header
+      qs('statPoints').textContent = data.points||0;
+      qs('statStreak').textContent = data.streak||0;
+      qs('streak').textContent = 'سجل: ' + (data.streak||0) + ' يوم';
+
+      // today tasks
+      const todayContainer = qs('todayTasks'); todayContainer.innerHTML='';
+      data.tasks.slice(0,10).forEach(t=>{
+        const div = document.createElement('div'); div.className='task';
+        div.innerHTML = <div><strong>${escapeHtml(t.title)}</strong><div class='muted small'>${t.points} نقاط • ${new Date(t.createdAt).toLocaleString()}</div></div>
+          <div style='display:flex;flex-direction:column;gap:6px;align-items:flex-end'>
+            <button onclick="window.toggleDone('${t.id}')">${t.done? 'تراجع' : 'إنهاء'}</button>
+            <button style='background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,0.03);' onclick="window.deleteTask('${t.id}')">حذف</button>
+          </div>;
+        todayContainer.appendChild(div);
+      })
+
+// all tasks
+      const allTasks = qs('allTasks'); allTasks.innerHTML='';
+      data.tasks.forEach(t=>{
+        const el = document.createElement('div'); el.className='task'; el.innerHTML = <div style='display:flex;gap:10px;align-items:center'><input type='checkbox' ${t.done? 'checked':''} onchange="window.toggleDone('${t.id}')"/> <div><strong>${escapeHtml(t.title)}</strong><div class='muted small'>${t.points} نقاط</div></div></div><div><button onclick="window.deleteTask('${t.id}')" style='background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,0.03)'>حذف</button></div>; allTasks.appendChild(el);
+      })
+
+      // feed
+      const feed = qs('feed'); feed.innerHTML=''; data.posts.slice(0,10).forEach(p=>{
+        const d = document.createElement('div'); d.className='post'; d.innerHTML = <div style='display:flex;justify-content:space-between'><div><strong>${escapeHtml(p.author)}</strong><div class='muted small'>${new Date(p.time).toLocaleString()}</div></div></div><div style='margin-top:6px'>${escapeHtml(p.text)}</div>; feed.appendChild(d);
+      })
+
+      // posts list
+      const postsList = qs('postsList'); postsList.innerHTML=''; data.posts.forEach(p=>{ const d=document.createElement('div'); d.className='post'; d.innerHTML=<div><strong>${escapeHtml(p.author)}</strong> <span class='muted small'>${new Date(p.time).toLocaleString()}</span></div><div style='margin-top:6px'>${escapeHtml(p.text)}</div>; postsList.appendChild(d); })
+
+      // books
+      const booksList = qs('booksList'); booksList.innerHTML=''; data.books.forEach(b=>{ const el=document.createElement('div'); el.className='task'; el.innerHTML=<div><strong>${escapeHtml(b.title)}</strong><div class='muted small'>${escapeHtml(b.note|| '')}</div></div><div><button style='background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,0.03)' onclick='removeBook("${b.id}")'>حذف</button></div>; booksList.appendChild(el) })
+
+      // leaders (local)
+      renderLeaders();
+
+      // mini chart
+      renderMiniChart();
+
+      // settings inputs
+      qs('reminderTime').value = data.settings.reminderTime  '20:00'; qs('defaultPoints').value = data.settings.defaultPoints  5;
+    }
+
+    // Leaderboard: show top users stored in localStorage (prefix match)
+    function renderLeaders(){
+      const keys = Object.keys(localStorage).filter(k=>k.startsWith(LS_PREFIX)).map(k=>k.replace(LS_PREFIX,''));
+      const users = keys.map(k=>{ const d=load(k); return {username:k, displayName:d.displayName, points:d.points||0}}).sort((a,b)=>b.points-a.points).slice(0,10);
+      const dom = qs('leaders'); dom.innerHTML=''; users.forEach((u,i)=>{
+        const el = document.createElement('div'); el.className='leader'; el.innerHTML = <div style='width:36px;text-align:center;font-weight:700'>${i+1}</div><div style='flex:1'><strong>${escapeHtml(u.displayName)}</strong><div class='muted small'>${escapeHtml(u.username)}</div></div><div class='pill'>${u.points} نقطة</div>; dom.appendChild(el);
+      })
+    }
+
+    // mini chart for last 7 days
+    function renderMiniChart(){
+      const data = load(currentUser); const container = qs('miniChart'); container.innerHTML='';
+      const series=[]; for(let i=6;i>=0;i--){ const d = new Date(Date.now()-i*86400000).toISOString().slice(0,10); const v=(data.stats && data.stats[d])? data.stats[d].pointsEarned : 0; series.push({d,v}); }
+      const max = Math.max(1, ...series.map(s=>s.v));
+      series.forEach(s=>{ const h = Math.round((s.v/max)*100); const el = document.createElement('div'); el.style.height = (h+10) + '%'; el.style.flex='1'; el.style.display='flex'; el.style.flexDirection='column'; el.style.justifyContent='flex-end'; el.innerHTML = <div style='height:${h+10}%;min-height:6px;border-radius:6px;background:linear-gradient(180deg, rgba(96,165,250,0.9), rgba(96,165,250,0.5))'></div><div class='muted small center' style='margin-top:6px'>${s.d.slice(5)}</div>; container.appendChild(el); });
+    }
+
+// Helpers available from inline handlers
+    window.toggleDone = toggleDone;
+    window.deleteTask = deleteTask;
+    window.removeBook = function(bookId){ const data = load(currentUser); data.books = data.books.filter(b=>b.id!==bookId); save(currentUser,data); renderAll(); }
+
+    // Small helper to escape HTML
+    function escapeHtml(str){ if(!str) return '';
